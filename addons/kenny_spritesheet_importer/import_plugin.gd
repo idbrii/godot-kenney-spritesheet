@@ -2,8 +2,6 @@
 @tool
 extends EditorImportPlugin
 
-enum Presets { DEFAULT }
-
 func _get_importer_name():
     return "iseesharp83.kenney.spritesheet.importer"
 
@@ -25,14 +23,7 @@ func _get_save_extension():
 func _get_resource_type():
     return "Resource"
 
-func _get_preset_count():
-    return Presets.size()
-
-func _get_preset_name(preset_index):
-    match preset_index:
-        Presets.DEFAULT: return "Default"
-
-func _get_import_options(path, preset_index):
+func _get_import_options(path, _preset_index):
     var options := [
             {
                 "name": "spritesheet_xml_file",
@@ -45,11 +36,7 @@ func _get_import_options(path, preset_index):
                 "default_value": path.get_basename(),
                 "property_hint": PROPERTY_HINT_DIR
             }]
-    match preset_index:
-        Presets.DEFAULT:
-            return options
-        _:
-            return []
+    return options
 
 func _get_option_visibility(path, option_name, options):
     return true
@@ -100,6 +87,7 @@ func create_atlas_texture(folder, full_image, sprite, gen_files):
 
     texture.atlas = full_image
     texture.region = Rect2(sprite.x, sprite.y, sprite.width, sprite.height)
+    texture.filter_clip = true  # Kenney has no padding, so bleed from adjacent images.
     gen_files.push_back(name)
     return save_resource(name, texture)
 
