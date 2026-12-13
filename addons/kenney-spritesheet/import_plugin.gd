@@ -42,16 +42,16 @@ func _get_import_options(path, _preset_index):
             "name": "destination_folder",
             "default_value": path.get_basename(),
             "property_hint": PROPERTY_HINT_DIR
-        }
+        },
     ]
     return options
 
 
-func _get_option_visibility(path, option_name, options):
+func _get_option_visibility(_path, _option_name, _options):
     return true
 
 
-func _import(source_file, save_path, options, platform_variants, gen_files):
+func _import(source_file, save_path, options, _platform_variants, gen_files):
     var atlas = read_kenney_sprite_sheet(options.spritesheet_xml_file)
     var folder = options.destination_folder
     create_folder(folder)
@@ -128,7 +128,10 @@ func read_kenney_sprite_sheet(source_file):
                 var node_name = parser.get_node_name()
                 match node_name:
                     "TextureAtlas":
-                        var imagePath = parser.get_named_attribute_value("imagePath")
+                        var image_path = parser.get_named_attribute_value("imagePath")
+                        # Since we're a png importer, we know the image path.
+                        # Could check image_path matches our imported file, but
+                        # probably not useful.
                     "SubTexture":
                         var sprite = {}
                         sprite["name"] = parser.get_named_attribute_value("name")
