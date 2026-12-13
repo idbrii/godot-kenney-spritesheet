@@ -3,7 +3,7 @@ extends EditorImportPlugin
 
 
 func _get_importer_name():
-    return "iseesharp83.kenney.spritesheet.importer"
+    return "com.idbrii.kenney-spritesheet"
 
 
 func _get_visible_name():
