@@ -1,45 +1,55 @@
-
 @tool
 extends EditorImportPlugin
+
 
 func _get_importer_name():
     return "iseesharp83.kenney.spritesheet.importer"
 
+
 func _get_visible_name():
     return "Kenney Spritesheet"
+
 
 func _get_recognized_extensions():
     return ["png"]
 
+
 func _get_priority():
     return 0.5
+
 
 func _get_import_order():
     return 0
 
+
 func _get_save_extension():
     return "res"
+
 
 func _get_resource_type():
     return "Resource"
 
+
 func _get_import_options(path, _preset_index):
     var options := [
-            {
-                "name": "spritesheet_xml_file",
-                "default_value": path.replacen(".png", ".xml"),
-                "property_hint": PROPERTY_HINT_FILE,
-                "hint_string": "*.xml"
-            },
-            {
-                "name": "destination_folder",
-                "default_value": path.get_basename(),
-                "property_hint": PROPERTY_HINT_DIR
-            }]
+        {
+            "name": "spritesheet_xml_file",
+            "default_value": path.replacen(".png", ".xml"),
+            "property_hint": PROPERTY_HINT_FILE,
+            "hint_string": "*.xml"
+        },
+        {
+            "name": "destination_folder",
+            "default_value": path.get_basename(),
+            "property_hint": PROPERTY_HINT_DIR
+        }
+    ]
     return options
+
 
 func _get_option_visibility(path, option_name, options):
     return true
+
 
 func _import(source_file, save_path, options, platform_variants, gen_files):
     var atlas = read_kenney_sprite_sheet(options.spritesheet_xml_file)
@@ -65,17 +75,20 @@ func _import(source_file, save_path, options, platform_variants, gen_files):
     EditorInterface.get_resource_filesystem().scan()
     return result
 
+
 func create_folder(folder):
     var dir := DirAccess.open("res://")
     if not dir.dir_exists(folder):
         if not dir.make_dir_recursive(folder) == OK:
             printerr("Failed to create folder: " + folder)
 
+
 func create_atlas_textures(folder, full_image, atlas, gen_files):
     for sprite in atlas.sprites:
         if not create_atlas_texture(folder, full_image, sprite, gen_files):
             return false
     return true
+
 
 func create_atlas_texture(folder, full_image, sprite, gen_files):
     var name = "%s/%s.%s" % [folder, sprite.name.get_basename(), "tres"]
@@ -90,6 +103,7 @@ func create_atlas_texture(folder, full_image, sprite, gen_files):
     texture.filter_clip = true  # Kenney has no padding, so bleed from adjacent images.
     gen_files.push_back(name)
     return save_resource(name, texture)
+
 
 func save_resource(name, texture):
     create_folder(name.get_base_dir())
@@ -117,13 +131,11 @@ func read_kenney_sprite_sheet(source_file):
                         var imagePath = parser.get_named_attribute_value("imagePath")
                     "SubTexture":
                         var sprite = {}
-                        sprite['name'] = parser.get_named_attribute_value("name")
-                        sprite['x'] = float(parser.get_named_attribute_value("x"))
-                        sprite['y'] = float(parser.get_named_attribute_value("y"))
-                        sprite['width'] = float(parser.get_named_attribute_value("width"))
-                        sprite['height'] = float(parser.get_named_attribute_value("height"))
+                        sprite["name"] = parser.get_named_attribute_value("name")
+                        sprite["x"] = float(parser.get_named_attribute_value("x"))
+                        sprite["y"] = float(parser.get_named_attribute_value("y"))
+                        sprite["width"] = float(parser.get_named_attribute_value("width"))
+                        sprite["height"] = float(parser.get_named_attribute_value("height"))
                         sprites.append(sprite)
             read = parser.read()
     return atlas
-
-
