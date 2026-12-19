@@ -1,8 +1,7 @@
 # Kenney Spritesheet
 
 [![Tested on Godot Version](https://img.shields.io/badge/Godot-4.7-blue)](https://godotengine.org/download/)
-
-Supports Godot 4.1+
+_May work on Godot 4.1+._
 
 Kenney has many [UI](https://kenney.nl/assets/tag:interface) and
 [sprite](https://kenney.nl/assets/category:2D) assets that come with a
@@ -53,4 +52,4 @@ pngs, except Godot will only upload a single texture to the GPU.
 
 ## History
 
-Based on [Kenney Spritesheet Importer](https://bitbucket.org/iseesharp83workspace/kenney-spritesheet-importer-godot-plugin)<sup>dead link</sup> by iseesharp83.
+Based on [Kenney Spritesheet Importer](https://bitbucket.org/iseesharp83workspace/kenney-spritesheet-importer-godot-plugin)<sup>no longer online</sup> by iseesharp83.
