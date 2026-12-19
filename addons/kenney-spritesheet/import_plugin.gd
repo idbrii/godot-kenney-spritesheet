@@ -69,10 +69,11 @@ func _import(source_xml_file, save_path, options, _platform_variants, gen_files)
         printerr(err_msg)
         print("kenney-spritesheet> Did you rename the png? The png and xml names must match.")
         return ERR_FILE_NOT_FOUND
-    print("kenney-spritesheet> Importing atlas [%s] for xml: [%s]" % [atlas_path, source_xml_file])
+    print("kenney-spritesheet> Importing atlas [%s] for xml [%s]" % [atlas_path, source_xml_file])
 
     var folder = options.destination_folder
-    create_folder(folder)
+    var folder_status = create_folder(folder)
+    var created_new_folder = folder_status == OK
 
     # Pass the atlas image in as a reference. This wouldn't work if we were the loader for png.
     var spritesheet_tex = load(atlas_path) as Texture2D
@@ -84,11 +85,13 @@ func _import(source_xml_file, save_path, options, _platform_variants, gen_files)
     if result == OK:
         # We save a dummy resource that is the owner of the created assets.
         result = ResourceSaver.save(Resource.new(), "%s.%s" % [save_path, _get_save_extension()])
-        if result == OK:
-            # Godot 4.7 shows the new files immediately, so we don't need to
-            # rescan. Not sure about older versions.
-            #~ EditorInterface.get_resource_filesystem().scan()
-            pass
+        if result == OK and created_new_folder:
+            # Godot 4.7 shows the new files immediately if the folder exists,
+            # but if not, then we need to rescan. Not sure about older
+            # versions.
+            # Avoid unnecessary scanning because it often appears to reimport
+            # which repeats our output.
+            EditorInterface.get_resource_filesystem().scan()
     else:
         printerr("kenney-spritesheet> Failed to create atlas textures: " + error_string(result))
     return result
@@ -97,10 +100,8 @@ func _import(source_xml_file, save_path, options, _platform_variants, gen_files)
 ## Recursively creates folder path if it doesn't exist. Returns a status code.
 func create_folder(folder) -> int:
     var dir := DirAccess.open("res://")
-    if dir.dir_exists(folder):
-        return OK
     var status = dir.make_dir_recursive(folder)
-    if status != OK:
+    if status != OK and status != ERR_ALREADY_EXISTS:
         printerr("kenney-spritesheet> Failed to create folder: " + folder)
     return status
 
@@ -132,11 +133,12 @@ func create_atlas_texture(folder, spritesheet_tex: Texture2D, sprite, gen_files:
 
 func save_resource(tex_path, texture):
     var status = create_folder(tex_path.get_base_dir())
-    if status != OK:
+    if status != OK and status != ERR_ALREADY_EXISTS:
         printerr("kenney-spritesheet> Failed to save resource " + tex_path)
-    status = ResourceSaver.save(texture, tex_path)
-    if status != OK:
-        printerr("kenney-spritesheet> Failed to save resource " + tex_path)
+    else:
+        status = ResourceSaver.save(texture, tex_path)
+        if status != OK:
+            printerr("kenney-spritesheet> Failed to save resource " + tex_path)
     return status
 
 
