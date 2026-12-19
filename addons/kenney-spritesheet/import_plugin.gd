@@ -42,6 +42,14 @@ func _get_import_options(path, _preset_index):
             description =
             "Create an AtlasTexture in this directory for each image in the spritesheet.",
         },
+        {
+            name = "flip_ordering",
+            default_value = false,
+            #
+            # TODO: description unsupported until godot-proposals#8398 is resolved.
+            description =
+            "If the names don't match images, check this to change the ordering. Some older spritesheets use y starting at the bottom.",
+        },
     ]
     return options
 
@@ -81,7 +89,9 @@ func _import(source_xml_file, save_path, options, _platform_variants, gen_files)
         printerr("kenney-spritesheet> Failed to load image file: " + atlas_path)
         return ERR_FILE_CANT_READ
 
-    var result = create_all_atlas_textures(folder, spritesheet_tex, atlas.sprites, gen_files)
+    var result = create_all_atlas_textures(
+        folder, spritesheet_tex, atlas.sprites, gen_files, options
+    )
     if result == OK:
         # We save a dummy resource that is the owner of the created assets.
         result = ResourceSaver.save(Resource.new(), "%s.%s" % [save_path, _get_save_extension()])
@@ -107,16 +117,22 @@ func create_folder(folder) -> int:
 
 
 func create_all_atlas_textures(
-    folder: String, spritesheet_tex: Texture2D, sprite_list, gen_files: Array[String]
+    folder: String,
+    spritesheet_tex: Texture2D,
+    sprite_list,
+    gen_files: Array[String],
+    options: Dictionary
 ):
     for sprite in sprite_list:
-        var result = create_atlas_texture(folder, spritesheet_tex, sprite, gen_files)
+        var result = create_atlas_texture(folder, spritesheet_tex, sprite, gen_files, options)
         if result != OK:
             return result
     return OK
 
 
-func create_atlas_texture(folder, spritesheet_tex: Texture2D, sprite, gen_files: Array[String]):
+func create_atlas_texture(
+    folder, spritesheet_tex: Texture2D, sprite, gen_files: Array[String], options: Dictionary
+):
     var tex_path = "%s/%s.%s" % [folder, sprite.name.get_basename(), "tres"]
     var texture
     if ResourceLoader.exists(tex_path, "AtlasTexture"):
@@ -124,8 +140,12 @@ func create_atlas_texture(folder, spritesheet_tex: Texture2D, sprite, gen_files:
     else:
         texture = AtlasTexture.new()
 
+    var sprite_y = sprite.y
+    if options.flip_ordering:
+        sprite_y = spritesheet_tex.get_height() - sprite.y - sprite.height
+
     texture.atlas = spritesheet_tex
-    texture.region = Rect2(sprite.x, sprite.y, sprite.width, sprite.height)
+    texture.region = Rect2(sprite.x, sprite_y, sprite.width, sprite.height)
     texture.filter_clip = true  # Kenney has no padding, so this prevents adjacent image bleed.
     gen_files.push_back(tex_path)
     return save_resource(tex_path, texture)

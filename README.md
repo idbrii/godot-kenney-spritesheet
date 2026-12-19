@@ -30,7 +30,7 @@ This version fixes the old Kenney Spritesheet Importer by iseesharp83:
 1. Open the Import tab (Editor > Editor Docs > Import).
 1. In the "Import As" dropdown, select "Kenney Spritesheet".
 1. If desired, change the "Destination Folder" to where you'd like the files. There will be many files, so I recommend an empty folder.
-1. Click "(Re)import".
+1. Click "Reimport".
 
 
 ![Find the Import tab and change to Kenney Spritesheet](https://github.com/user-attachments/assets/358a3070-d06d-4be7-92ab-da85d001d23a)
@@ -48,6 +48,18 @@ The import takes the spritesheet and xml (with `<TextureAtlas>` and
 destination folder. They'll be named according to the names supplied in the xml
 file. You can then use these textures in your project just like individual
 pngs, except Godot will only upload a single texture to the GPU.
+
+
+## Troubleshooting
+
+### Resource names don't match
+
+If your imported files have names that don't match their content (eg., the `keyboard.tres` file shows a mouse for kenney-input-prompts), then try checking the "Flip Ordering" checkbox and click "Reimport". Some Kenney assets use inverted y coordinates in their xml, so this option changes how we map the xml to sprites.
+
+### Error "Input xml \[...\] specified missing atlas"
+
+* Did you copy both the png and xml into the same directory? The xml contains the name of the png file, but we assume it's in the same directory as the xml.
+* Did you rename either file? The png and xml names must match. So if you had `interfacePack.png` and `interfacePack.xml`, but you want to rename it to `interface_pack.png` then rename the xml to `interface_pack.xml`.
 
 
 ## History
